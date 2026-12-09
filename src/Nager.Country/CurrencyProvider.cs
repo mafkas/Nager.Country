@@ -1,5 +1,11 @@
 ﻿using Nager.Country.Currencies;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace Nager.Country
 {
@@ -673,5 +679,314 @@ namespace Nager.Country
         /// </summary>
         [Obsolete("Replaced by Zimbabwe Gold (ZWG) on 5 April 2024. Use CurrencyProvider.Zwg instead.")]
         public static readonly ICurrency Zwl = new ZwlCurrency();
+
+        /// <summary>
+        /// Returns all currencies that are currently in use.
+        /// Retired currencies (marked with <see cref="ObsoleteAttribute"/>) are not included.
+        /// </summary>
+        /// <returns>An <see cref="IEnumerable{ICurrency}"/> of the current currencies, ordered by ISO code.</returns>
+        public static IEnumerable<ICurrency> GetCurrencies()
+        {
+            return CurrencyLookup.Current;
+        }
+
+        /// <summary>
+        /// Returns all currencies, optionally including retired ones.
+        /// Retired currencies help to resolve historical data, such as stored transactions.
+        /// </summary>
+        /// <param name="includeRetired">Whether to include retired currencies, for example BGN or HRK.</param>
+        /// <returns>An <see cref="IEnumerable{ICurrency}"/> of the currencies, ordered by ISO code.</returns>
+        public static IEnumerable<ICurrency> GetCurrencies(bool includeRetired)
+        {
+            return includeRetired ? CurrencyLookup.AllCurrencies : CurrencyLookup.Current;
+        }
+
+        /// <summary>
+        /// Checks whether a currency has been retired from ISO 4217.
+        /// </summary>
+        /// <param name="currency">The currency to check.</param>
+        /// <returns><c>true</c> if the currency is retired; otherwise, <c>false</c>.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="currency"/> is null.</exception>
+        public static bool IsRetired(ICurrency currency)
+        {
+            if (currency is null)
+            {
+                throw new ArgumentNullException(nameof(currency));
+            }
+
+            return CurrencyLookup.RetiredIsoCodes.Contains(currency.IsoCode);
+        }
+
+#if NETSTANDARD2_0 || NET48
+
+        /// <summary>
+        /// Attempts to retrieve a currency, including a retired one, by its ISO 4217 alphabetic code (case-insensitive).
+        /// </summary>
+        /// <param name="isoCode">The ISO 4217 alphabetic code, for example EUR.</param>
+        /// <param name="currency">When this method returns, contains the currency if found; otherwise, null.</param>
+        /// <returns><c>true</c> if a currency was found; otherwise, <c>false</c>.</returns>
+        public static bool TryGetCurrency(string isoCode, out ICurrency? currency)
+        {
+            return CurrencyLookup.TryGetByIsoCode(isoCode, out currency);
+        }
+
+        /// <summary>
+        /// Attempts to retrieve a currency, including a retired one, by its ISO 4217 numeric code.
+        /// Codes with fewer than three digits are padded with leading zeros, so "8" matches "008".
+        /// </summary>
+        /// <param name="numericCode">The ISO 4217 numeric code, for example 978.</param>
+        /// <param name="currency">When this method returns, contains the currency if found; otherwise, null.</param>
+        /// <returns><c>true</c> if a currency was found; otherwise, <c>false</c>.</returns>
+        public static bool TryGetCurrencyByNumericCode(string numericCode, out ICurrency? currency)
+        {
+            return CurrencyLookup.TryGetByNumericCode(numericCode, out currency);
+        }
+
+#endif
+
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_0_OR_GREATER
+
+        /// <summary>
+        /// Attempts to retrieve a currency, including a retired one, by its ISO 4217 alphabetic code (case-insensitive).
+        /// </summary>
+        /// <param name="isoCode">The ISO 4217 alphabetic code, for example EUR.</param>
+        /// <param name="currency">When this method returns, contains the currency if found; otherwise, null.</param>
+        /// <returns><c>true</c> if a currency was found; otherwise, <c>false</c>.</returns>
+        public static bool TryGetCurrency(string isoCode, [NotNullWhen(true)] out ICurrency? currency)
+        {
+            return CurrencyLookup.TryGetByIsoCode(isoCode, out currency);
+        }
+
+        /// <summary>
+        /// Attempts to retrieve a currency, including a retired one, by its ISO 4217 numeric code.
+        /// Codes with fewer than three digits are padded with leading zeros, so "8" matches "008".
+        /// </summary>
+        /// <param name="numericCode">The ISO 4217 numeric code, for example 978.</param>
+        /// <param name="currency">When this method returns, contains the currency if found; otherwise, null.</param>
+        /// <returns><c>true</c> if a currency was found; otherwise, <c>false</c>.</returns>
+        public static bool TryGetCurrencyByNumericCode(string numericCode, [NotNullWhen(true)] out ICurrency? currency)
+        {
+            return CurrencyLookup.TryGetByNumericCode(numericCode, out currency);
+        }
+
+#endif
+
+        /// <summary>
+        /// Holds the lookup tables. A nested class, so that they are built on first use,
+        /// after the static currency fields above have been initialized.
+        /// </summary>
+        private static class CurrencyLookup
+        {
+            internal static readonly ICurrency[] Current =
+            [
+                Aed,
+                Afn,
+                All,
+                Amd,
+                Aoa,
+                Ars,
+                Aud,
+                Awg,
+                Azn,
+                Bam,
+                Bbd,
+                Bdt,
+                Bhd,
+                Bif,
+                Bmd,
+                Bnd,
+                Bob,
+                Bov,
+                Brl,
+                Bsd,
+                Btn,
+                Bwp,
+                Byn,
+                Bzd,
+                Cad,
+                Cdf,
+                Chf,
+                Clp,
+                Cny,
+                Cop,
+                Crc,
+                Cup,
+                Cve,
+                Czk,
+                Djf,
+                Dkk,
+                Dop,
+                Dzd,
+                Egp,
+                Ern,
+                Etb,
+                Eur,
+                Fjd,
+                Fkp,
+                Gbp,
+                Gel,
+                Ghs,
+                Gip,
+                Gmd,
+                Gnf,
+                Gtq,
+                Gyd,
+                Hkd,
+                Hnl,
+                Htg,
+                Huf,
+                Idr,
+                Ils,
+                Inr,
+                Iqd,
+                Irr,
+                Isk,
+                Jmd,
+                Jod,
+                Jpy,
+                Kes,
+                Kgs,
+                Khr,
+                Kmf,
+                Kpw,
+                Krw,
+                Kwd,
+                Kyd,
+                Kzt,
+                Lak,
+                Lbp,
+                Lkr,
+                Lrd,
+                Lsl,
+                Lyd,
+                Mad,
+                Mdl,
+                Mga,
+                Mkd,
+                Mmk,
+                Mnt,
+                Mop,
+                Mru,
+                Mur,
+                Mvr,
+                Mwk,
+                Mxn,
+                Myr,
+                Mzn,
+                Nad,
+                Ngn,
+                Nio,
+                Nok,
+                Npr,
+                Nzd,
+                Omr,
+                Pab,
+                Pen,
+                Pgk,
+                Php,
+                Pkr,
+                Pln,
+                Pyg,
+                Qar,
+                Ron,
+                Rsd,
+                Rub,
+                Rwf,
+                Sar,
+                Sbd,
+                Scr,
+                Sdg,
+                Sek,
+                Sgd,
+                Shp,
+                Sle,
+                Sos,
+                Srd,
+                Ssp,
+                Stn,
+                Svc,
+                Syp,
+                Szl,
+                Thb,
+                Tjs,
+                Tmt,
+                Tnd,
+                Top,
+                Try,
+                Ttd,
+                Twd,
+                Tzs,
+                Uah,
+                Ugx,
+                Usd,
+                Uyu,
+                Uzs,
+                Ves,
+                Vnd,
+                Vuv,
+                Wst,
+                Xaf,
+                Xcd,
+                Xcg,
+                Xdr,
+                Xof,
+                Xpf,
+                Yer,
+                Zar,
+                Zmw,
+                Zwg,
+            ];
+
+#pragma warning disable CS0618 // Retired currencies are listed on purpose
+            internal static readonly ICurrency[] Retired =
+            [
+                Bgn,
+                Cuc,
+                Hrk,
+                Mro,
+                Sll,
+                Std,
+                Vef,
+                Zwl,
+            ];
+#pragma warning restore CS0618
+
+            internal static readonly ICurrency[] AllCurrencies = Current
+                .Concat(Retired)
+                .OrderBy(currency => currency.IsoCode, StringComparer.Ordinal)
+                .ToArray();
+
+            internal static readonly HashSet<string> RetiredIsoCodes = new HashSet<string>(
+                Retired.Select(currency => currency.IsoCode),
+                StringComparer.OrdinalIgnoreCase);
+
+            private static readonly Dictionary<string, ICurrency> ByIsoCode = AllCurrencies
+                .ToDictionary(currency => currency.IsoCode, StringComparer.OrdinalIgnoreCase);
+
+            private static readonly Dictionary<string, ICurrency> ByNumericCode = AllCurrencies
+                .ToDictionary(currency => currency.NumericCode, StringComparer.Ordinal);
+
+            internal static bool TryGetByIsoCode(string isoCode, out ICurrency? currency)
+            {
+                currency = null;
+                if (string.IsNullOrWhiteSpace(isoCode))
+                {
+                    return false;
+                }
+
+                return ByIsoCode.TryGetValue(isoCode.Trim(), out currency);
+            }
+
+            internal static bool TryGetByNumericCode(string numericCode, out ICurrency? currency)
+            {
+                currency = null;
+                if (string.IsNullOrWhiteSpace(numericCode))
+                {
+                    return false;
+                }
+
+                return ByNumericCode.TryGetValue(numericCode.Trim().PadLeft(3, '0'), out currency);
+            }
+        }
     }
 }

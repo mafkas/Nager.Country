@@ -117,6 +117,30 @@ var translationProvider = new TranslationProvider();
 var languages = translationProvider.GetLanguages();
 ```
 
+### Get all currencies
+
+List the ISO 4217 currencies in use, or include retired ones (for example BGN or HRK) to resolve historical data.
+
+```cs
+var currencies = CurrencyProvider.GetCurrencies();
+var allCurrencies = CurrencyProvider.GetCurrencies(includeRetired: true);
+```
+
+### Lookup a currency by its ISO 4217 code
+
+Alphabetic codes are matched case-insensitively. Retired currencies are found too.
+
+```cs
+if (CurrencyProvider.TryGetCurrency("EUR", out var currency))
+{
+    //currency.Name -> Euro
+    //currency.NumericCode -> 978
+}
+
+CurrencyProvider.TryGetCurrencyByNumericCode("978", out var euro);
+var isRetired = CurrencyProvider.IsRetired(CurrencyProvider.Eur); // false
+```
+
 ## 🌐 Related & Interesting Projects
 
 Here are some useful projects that also provide country-related data, validation, or localization features:
